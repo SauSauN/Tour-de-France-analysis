@@ -23,7 +23,6 @@ class RandomForestAnalyzer:
         print("ANALYSE RANDOM FOREST - PROFIL DU VAINQUEUR")
         print("="*60)
         
-        # Initialiser et entraîner le classificateur
         self.classifier = RandomForestClassifier(
             n_estimators=200,
             max_depth=10,
@@ -35,17 +34,13 @@ class RandomForestAnalyzer:
         
         self.classifier.fit(X_train, y_train)
         
-        # Prédictions
         y_pred = self.classifier.predict(X_test)
-        
-        # Évaluation
         accuracy = accuracy_score(y_test, y_pred)
         print(f"\nPrécision du modèle: {accuracy:.4f}")
         
         print("\nRapport de classification:")
         print(classification_report(y_test, y_pred))
         
-        # Matrice de confusion
         plt.figure(figsize=(8, 6))
         cm = confusion_matrix(y_test, y_pred)
         sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
@@ -55,7 +50,6 @@ class RandomForestAnalyzer:
         plt.savefig(os.path.join(self.output_dir, 'confusion_matrix.png'))
         plt.show()
         
-        # Importance des caractéristiques
         self.feature_importance = pd.DataFrame({
             'feature': feature_names,
             'importance': self.classifier.feature_importances_
@@ -64,7 +58,6 @@ class RandomForestAnalyzer:
         print("\nImportance des caractéristiques:")
         print(self.feature_importance)
         
-        # Visualisation de l'importance
         plt.figure(figsize=(10, 8))
         sns.barplot(data=self.feature_importance.head(15), 
                    x='importance', y='feature')
@@ -81,17 +74,25 @@ class RandomForestAnalyzer:
         print("ANALYSE DES CARACTÉRISTIQUES PHYSIQUES")
         print("="*60)
         
-        # Filtrer les caractéristiques physiques
-        physical_features = ['BMI', 'weight_(Kg)', 'height_(m)', 'age']
-        physical_indices = [i for i, f in enumerate(feature_names) 
-                           if any(p in f for p in physical_features)]
+        physical_features = ['age', 'BMI', 'weight_(Kg)', 'height_(m)']
         
-        X_train_phys = X_train[:, physical_indices] if hasattr(X_train, 'shape') else X_train.iloc[:, physical_indices]
-        X_test_phys = X_test[:, physical_indices] if hasattr(X_test, 'shape') else X_test.iloc[:, physical_indices]
+        if isinstance(X_train, pd.DataFrame):
+            available_phys = [f for f in physical_features if f in X_train.columns]
+            X_train_phys = X_train[available_phys]
+            X_test_phys = X_test[available_phys]
+            phys_feature_names = available_phys
+        else:
+            physical_indices = [i for i, f in enumerate(feature_names) if f in physical_features]
+            X_train_phys = X_train[:, physical_indices]
+            X_test_phys = X_test[:, physical_indices]
+            phys_feature_names = [feature_names[i] for i in physical_indices]
         
-        phys_feature_names = [feature_names[i] for i in physical_indices]
+        print(f"Caractéristiques physiques sélectionnées: {phys_feature_names}")
         
-        # Réentraîner avec seulement les caractéristiques physiques
+        if X_train_phys.shape[1] == 0:
+            print("Aucune caractéristique physique trouvée!")
+            return pd.DataFrame()
+        
         rf_phys = RandomForestClassifier(n_estimators=100, random_state=42)
         rf_phys.fit(X_train_phys, y_train)
         
@@ -100,7 +101,6 @@ class RandomForestAnalyzer:
         
         print(f"\nPrécision avec uniquement les caractéristiques physiques: {accuracy_phys:.4f}")
         
-        # Importance relative
         phys_importance = pd.DataFrame({
             'feature': phys_feature_names,
             'importance': rf_phys.feature_importances_
@@ -109,7 +109,6 @@ class RandomForestAnalyzer:
         print("\nImportance des caractéristiques physiques:")
         print(phys_importance)
         
-        # Visualisation
         plt.figure(figsize=(8, 6))
         sns.barplot(data=phys_importance, x='importance', y='feature')
         plt.title('Importance des caractéristiques physiques')
@@ -134,10 +133,8 @@ class RandomForestAnalyzer:
         
         self.regressor.fit(X_train, y_train)
         
-        # Prédictions
         y_pred = self.regressor.predict(X_test)
         
-        # Évaluation
         mse = mean_squared_error(y_test, y_pred)
         mae = mean_absolute_error(y_test, y_pred)
         r2 = r2_score(y_test, y_pred)
@@ -146,7 +143,6 @@ class RandomForestAnalyzer:
         print(f"MAE: {mae:.4f} (erreur moyenne sur l'âge)")
         print(f"R²: {r2:.4f}")
         
-        # Visualisation
         plt.figure(figsize=(10, 6))
         plt.scatter(y_test, y_pred, alpha=0.6)
         plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--', lw=2)

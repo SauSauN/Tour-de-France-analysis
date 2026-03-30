@@ -168,5 +168,13 @@ class TourDataPreprocessor:
     
     def split_data(self, X, y, test_size=0.2, random_state=42):
         """Split les données en train/test"""
-        return train_test_split(X, y, test_size=test_size, 
-                               random_state=random_state, stratify=y if len(np.unique(y)) > 2 else None)
+        # Pour l'âge (régression), ne pas stratifier
+        # Pour la classification, stratifier si plus de 2 classes
+        if y.dtype == 'float64' or y.dtype == 'int64':
+            # C'est une variable continue (âge) → pas de stratification
+            return train_test_split(X, y, test_size=test_size, random_state=random_state)
+        else:
+            # C'est une variable catégorielle (type de coureur) → stratification
+            return train_test_split(X, y, test_size=test_size, 
+                                random_state=random_state, 
+                                stratify=y if len(np.unique(y)) > 1 else None)

@@ -3,6 +3,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+from sklearn.model_selection import train_test_split
 from src.data_preprocessing import TourDataPreprocessor
 from src.random_forest_analysis import RandomForestAnalyzer
 from src.xgboost_analysis import XGBoostAnalyzer
@@ -53,7 +54,10 @@ def main():
     
     # Pour la régression de l'âge
     X_age, y_age, feature_names_age = preprocessor.prepare_features(target_type='age')
-    X_train_a, X_test_a, y_train_a, y_test_a = preprocessor.split_data(X_age, y_age)
+    # Utiliser train_test_split directement pour l'âge (pas de stratification)
+    X_train_a, X_test_a, y_train_a, y_test_a = train_test_split(
+        X_age, y_age, test_size=0.2, random_state=42
+    )
     
     print(f"\nRégression âge - Features: {X_age.shape[1]}, Échantillons: {X_age.shape[0]}")
     print(f"Âge moyen: {y_age.mean():.1f} ans, Écart-type: {y_age.std():.1f}")
@@ -94,10 +98,19 @@ def main():
         X_train_c, X_test_c, y_train_c, y_test_c, feature_names_class
     )
     
-    # Prédiction de l'âge avec XGBoost
+    # Prédiction de l'âge avec XGBoost - récupérer les métriques
     xgb_age_importance = xgb_analyzer.predict_age_trends(
         X_train_a, X_test_a, y_train_a, y_test_a, feature_names_age
     )
+    
+    # Calculer les métriques pour XGBoost
+    from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+    xgb_pred = xgb_analyzer.regressor.predict(X_test_a)
+    xgb_age_results = {
+        'mae': mean_absolute_error(y_test_a, xgb_pred),
+        'mse': mean_squared_error(y_test_a, xgb_pred),
+        'r2': r2_score(y_test_a, xgb_pred)
+    }
     
     # Analyse des tendances temporelles
     decade_stats = xgb_analyzer.analyze_temporal_trends(df)
@@ -205,6 +218,8 @@ def main():
         f.write(f"Random Forest (classification): {rf_analyzer.classifier.score(X_test_c, y_test_c):.4f}\n")
         f.write(f"XGBoost (classification): {xgb_analyzer.classifier.score(X_test_c, y_test_c):.4f}\n")
         f.write(f"CatBoost (classification): {cat_analyzer.classifier.score(X_test_c, y_test_c):.4f}\n")
+        f.write(f"\nRandom Forest (âge) - MAE: {rf_age_results['mae']:.2f} ans\n")
+        f.write(f"XGBoost (âge) - MAE: {xgb_age_results['mae']:.2f} ans\n")
     
     print("✓ Résumé sauvegardé")
     print("\n ANALYSE TERMINÉE - Résultats disponibles dans le dossier 'results/'")
