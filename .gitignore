@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+
+# Données 
+data/*.csv
+
+# Résultats 
+results/
+*.pkl
+*.cbm
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Docker
+docker/*.log
+
+# Système
+.DS_Store
+Thumbs.db
+*.log

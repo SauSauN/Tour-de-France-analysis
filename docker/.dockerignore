@@ -1,0 +1,48 @@
+# docker/.dockerignore
+# Fichiers temporaires
+*.pyc
+__pycache__
+*.so
+*.o
+*.pyo
+*.pyd
+*.egg-info
+*.egg
+*.log
+*.pid
+*.bak
+
+# Environnements virtuels
+venv
+env
+.venv
+.env
+ENV
+
+# Données (montées en volume)
+data/
+results/
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Notebooks checkpoints
+.ipynb_checkpoints
+
+# Fichiers de configuration locaux
+config/local_*.yaml
+*.local

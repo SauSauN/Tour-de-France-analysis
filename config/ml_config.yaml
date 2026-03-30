@@ -1,0 +1,77 @@
+# config/ml_config.yaml
+# Configuration des modèles de machine learning
+
+# Paramètres généraux
+general:
+  random_seed: 42
+  test_size: 0.2
+  cv_folds: 5
+
+# Configuration Random Forest
+random_forest:
+  classifier:
+    n_estimators: 200
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+    n_jobs: -1
+  regressor:
+    n_estimators: 200
+    max_depth: 10
+    random_state: 42
+    n_jobs: -1
+
+# Configuration XGBoost
+xgboost:
+  classifier:
+    n_estimators: 200
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    use_label_encoder: false
+    eval_metric: mlogloss
+  regressor:
+    n_estimators: 200
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+
+# Configuration CatBoost
+catboost:
+  classifier:
+    iterations: 500
+    learning_rate: 0.1
+    depth: 6
+    loss_function: MultiClass
+    verbose: 100
+    random_seed: 42
+  regressor:
+    iterations: 500
+    learning_rate: 0.1
+    depth: 6
+    verbose: 100
+    random_seed: 42
+
+# Features à utiliser
+features:
+  numeric:
+    - age
+    - BMI
+    - weight_(Kg)
+    - height_(m)
+    - pre_tour_GC_wins
+    - pre_tour_wins
+    - total_completed_stage_races
+    - total_completed_day_races
+    - GT_wins
+    - NAT_TT_wins
+    - NAT_RR_wins
+    - Worlds_RR_wins
+  categorical:
+    - Country
+    - Team

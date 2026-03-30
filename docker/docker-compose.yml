@@ -1,0 +1,53 @@
+# docker/docker-compose.yml
+version: '3.8'
+
+services:
+  tour-analysis:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: tour_de_france_analysis
+    volumes:
+      # Monter les dossiers pour persister les données et résultats
+      - ../data:/app/data:ro
+      - ../results:/app/results
+      - ../notebooks:/app/notebooks
+      # Pour le développement
+      - ../src:/app/src
+      - ../main.py:/app/main.py
+    environment:
+      - PYTHONPATH=/app
+      - ML_RANDOM_SEED=42
+      - TEST_SIZE=0.2
+      - LOG_LEVEL=INFO
+    working_dir: /app
+    command: python main.py
+    # Pour les notebooks Jupyter
+    ports:
+      - "8888:8888"
+    # Limites de ressources
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+
+  # Service pour Jupyter Notebook
+  jupyter:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: tour_jupyter
+    volumes:
+      - ../data:/app/data:ro
+      - ../results:/app/results
+      - ../notebooks:/app/notebooks
+      - ../src:/app/src
+    ports:
+      - "8888:8888"
+    environment:
+      - PYTHONPATH=/app
+    command: jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token=''
